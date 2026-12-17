@@ -1,5 +1,8 @@
 package com.get.detail.rentdesk.data.local.dao
 
+import com.get.detail.rentdesk.utils.requireUserInput
+import com.get.detail.rentdesk.utils.UserMessageException
+import com.get.detail.rentdesk.R
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -81,14 +84,10 @@ interface TransactionDao {
         modifiedAtUtc: Long
     ) {
         val property = getPropertyForPayment(transaction.propertyId)
-            ?: error("Property not found")
-        require(property.tenantInfo != null && transaction.tenancyId == property.tenantInfo.tenancyId) {
-            "The tenant changed. Reopen Collect rent for the current tenant."
-        }
-        require(transaction.reading >= property.meterReading) {
-            "Current reading cannot be lower than the previous reading"
-        }
-        require(transaction.amountPaid.isFinite() && transaction.amountPaid >= 0.0)
+            ?: throw UserMessageException(R.string.property_not_found)
+        requireUserInput(property.tenantInfo != null && transaction.tenancyId == property.tenantInfo.tenancyId, R.string.tenant_changed)
+        requireUserInput(transaction.reading >= property.meterReading, R.string.reading_below_previous)
+        requireUserInput(transaction.amountPaid.isFinite() && transaction.amountPaid >= 0.0, R.string.invalid_amount)
         val lastRecordedAt = getActiveTransactionsForProperty(transaction.propertyId)
             .lastOrNull()?.createdAtUtc ?: 0L
         val charge = property.monthlyRent +
@@ -118,15 +117,13 @@ interface TransactionDao {
         transaction: RecordTransaction,
         modifiedAtUtc: Long
     ) {
-        val property = getPropertyForPayment(transaction.propertyId) ?: error("Property not found")
+        val property = getPropertyForPayment(transaction.propertyId) ?: throw UserMessageException(R.string.property_not_found)
         val transactions = getActiveTransactionsForProperty(transaction.propertyId)
             .filter { it.tenancyId == property.tenantInfo?.tenancyId }
-        require(property.tenantInfo != null && transaction.tenancyId == property.tenantInfo.tenancyId) {
-            "Past tenant payments are read-only"
-        }
+        requireUserInput(property.tenantInfo != null && transaction.tenancyId == property.tenantInfo.tenancyId, R.string.past_payments_read_only)
         val position = transactions.indexOfFirst { it.transactionId == transaction.transactionId }
-        require(position >= 0) { "Transaction not found" }
-        require(transaction.amountPaid.isFinite() && transaction.amountPaid >= 0.0)
+        requireUserInput(position >= 0, R.string.transaction_not_found)
+        requireUserInput(transaction.amountPaid.isFinite() && transaction.amountPaid >= 0.0, R.string.invalid_amount)
         val current = transactions[position]
         val balanceDelta = current.amountPaid - transaction.amountPaid
         updateTransaction(current.copy(
@@ -164,26 +161,20 @@ interface TransactionDao {
     ) {
         if (transactions.isEmpty()) return
         if (manualBalance != null || manualReading != null) {
-            require(transactions.map { it.propertyId }.distinct().size == 1) {
-                "A manual correction can only apply to one property"
-            }
+            requireUserInput(transactions.map { it.propertyId }.distinct().size == 1, R.string.correction_one_property)
         }
         transactions.groupBy { it.propertyId }.forEach { (propertyId, selected) ->
-            val property = getPropertyForPayment(propertyId) ?: error("Property not found")
-            require(property.tenantInfo != null) { "Past tenant payments are read-only" }
+            val property = getPropertyForPayment(propertyId) ?: throw UserMessageException(R.string.property_not_found)
+            val tenant = property.tenantInfo ?: throw UserMessageException(R.string.past_payments_read_only)
             val active = getActiveTransactionsForProperty(propertyId)
-                .filter { it.tenancyId == property.tenantInfo.tenancyId }
+                .filter { it.tenancyId == tenant.tenancyId }
             val selectedIds = selected.map { it.transactionId }.toSet()
-            require(active.count { it.transactionId in selectedIds } == selectedIds.size) {
-                "One or more selected transactions no longer exist"
-            }
+            requireUserInput(active.count { it.transactionId in selectedIds } == selectedIds.size, R.string.selected_transactions_missing)
             val adjustment = try {
                 TransactionDeletionCalculator.recalculate(active, selectedIds, modifiedAtUtc)
             } catch (legacy: LegacyTransactionHistoryException) {
                 if (manualBalance == null || manualReading == null) throw legacy
-                require(manualBalance.isFinite() && manualReading >= 0) {
-                    "Invalid manual balance or reading"
-                }
+                requireUserInput(manualBalance.isFinite() && manualReading >= 0, R.string.invalid_correction)
                 // Historic bills have no charge snapshot. A manual correction cannot establish
                 // reliable intermediate snapshots for the remaining historic payments.
                 val remaining = active.filterNot { it.transactionId in selectedIds }

@@ -1,0 +1,8 @@
+<resources>
+    <string name="dictate_field">Speak %1$s</string>
+    <string name="voice_language">Voice language · बोलने की भाषा</string>
+    <string name="voice_phone_language">Phone language (%1$s)</string>
+    <string name="voice_unavailable">Voice input is unavailable on this phone. You can type in the field.</string>
+    <string name="voice_retry">No speech recognized. Tap the microphone to try again.</string>
+    <string name="voice_invalid_number">Couldn’t use that number. Try speaking the digits or type the value.</string>
+</resources>

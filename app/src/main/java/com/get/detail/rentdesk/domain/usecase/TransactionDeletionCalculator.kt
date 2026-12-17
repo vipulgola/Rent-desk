@@ -1,5 +1,7 @@
 package com.get.detail.rentdesk.domain.usecase
 
+import com.get.detail.rentdesk.utils.requireUserInput
+import com.get.detail.rentdesk.R
 import com.get.detail.rentdesk.data.local.entity.RecordTransaction
 
 class LegacyTransactionHistoryException : IllegalStateException(
@@ -23,7 +25,7 @@ object TransactionDeletionCalculator {
             compareBy<RecordTransaction> { it.createdAtUtc }.thenBy { it.transactionId }
         )
         val firstAffected = ordered.indexOfFirst { it.transactionId in selectedIds }
-        require(firstAffected >= 0) { "No selected transaction exists" }
+        requireUserInput(firstAffected >= 0, R.string.selected_transactions_missing)
         val first = ordered[firstAffected]
         var balance = first.previousBalance ?: throw LegacyTransactionHistoryException()
         var reading = first.previousReading ?: throw LegacyTransactionHistoryException()

@@ -21,11 +21,12 @@ object RentReminderNotifications {
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val localized = ContextCompat.getContextForLanguage(context)
             val channel = NotificationChannel(
-                CHANNEL_ID, context.getString(R.string.rent_reminders_title),
+                CHANNEL_ID, localized.getString(R.string.rent_reminders_title),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = context.getString(R.string.rent_reminder_channel_description)
+                description = localized.getString(R.string.rent_reminder_channel_description)
                 lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             }
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
@@ -58,23 +59,24 @@ object RentReminderNotifications {
                 context, NOTIFICATION_ID, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val title = context.resources.getQuantityString(
+            val localized = ContextCompat.getContextForLanguage(context)
+            val title = localized.resources.getQuantityString(
                 R.plurals.rent_reminder_due_count, propertyLabels.size, propertyLabels.size
             )
             val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
             propertyLabels.take(6).forEach { style.addLine(it) }
             if (propertyLabels.size > 6) {
-                style.setSummaryText(context.getString(R.string.rent_reminder_more, propertyLabels.size - 6))
+                style.setSummaryText(localized.getString(R.string.rent_reminder_more, propertyLabels.size - 6))
             }
             val publicVersion = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_rent_notification)
-                .setContentTitle(context.getString(R.string.rent_reminders_title))
-                .setContentText(context.getString(R.string.rent_reminder_open_app))
+                .setContentTitle(localized.getString(R.string.rent_reminders_title))
+                .setContentText(localized.getString(R.string.rent_reminder_open_app))
                 .build()
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_rent_notification)
                 .setContentTitle(title)
-                .setContentText(context.getString(R.string.rent_reminder_open_app))
+                .setContentText(localized.getString(R.string.rent_reminder_open_app))
                 .setStyle(style)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true)

@@ -1,5 +1,8 @@
 package com.get.detail.rentdesk.data.repository
 
+import com.get.detail.rentdesk.utils.requireUserInput
+import com.get.detail.rentdesk.utils.UserMessageException
+import com.get.detail.rentdesk.R
 import android.content.Context
 import com.get.detail.rentdesk.backup.AutoBackupScheduler
 import com.get.detail.rentdesk.data.local.dao.AddressDao
@@ -54,7 +57,7 @@ class RentRepository(
 
     suspend fun saveTenant(propertyId: String, info: TenantInfo, rent: Int, rate: Double, reading: Int) {
         database.withTransaction {
-            val property = propertyTenantDao.getPropertyById(propertyId) ?: error("Property not found")
+            val property = propertyTenantDao.getPropertyById(propertyId) ?: throw UserMessageException(R.string.property_not_found)
             val previous = property.tenantInfo
             val tenant = info.copy(
                 tenancyId = previous?.tenancyId ?: UUID.randomUUID().toString(),
@@ -74,7 +77,7 @@ class RentRepository(
 
     suspend fun vacateTenant(propertyId: String) {
         database.withTransaction {
-            val property = propertyTenantDao.getPropertyById(propertyId) ?: error("Property not found")
+            val property = propertyTenantDao.getPropertyById(propertyId) ?: throw UserMessageException(R.string.property_not_found)
             val tenant = property.tenantInfo ?: return@withTransaction
             val now = System.currentTimeMillis()
             val history = TenantHistoryEntry(tenant, property.monthlyRent, now, property.balanceAmount)
@@ -86,16 +89,16 @@ class RentRepository(
 
     suspend fun updateDeposit(propertyId: String, tenancyId: String, received: Double,
         deductions: Double, refunded: Double, notes: String) {
-        require(listOf(received, deductions, refunded).all { it.isFinite() && it >= 0.0 })
-        require(deductions + refunded <= received + 0.005) { "Deductions and refunds exceed the deposit" }
+        requireUserInput(listOf(received, deductions, refunded).all { it.isFinite() && it >= 0.0 }, R.string.invalid_deposit)
+        requireUserInput(deductions + refunded <= received + 0.005, R.string.invalid_deposit)
         database.withTransaction {
-            val property = propertyTenantDao.getPropertyById(propertyId) ?: error("Property not found")
+            val property = propertyTenantDao.getPropertyById(propertyId) ?: throw UserMessageException(R.string.property_not_found)
             fun updated(tenant: TenantInfo) = tenant.copy(depositReceived = received,
                 depositDeductions = deductions, depositRefunded = refunded, depositNotes = notes)
             val active = property.tenantInfo
             val found = active?.tenancyId == tenancyId ||
                 property.tenantHistory.orEmpty().any { it.tenant.tenancyId == tenancyId }
-            require(found) { "Tenant not found" }
+            requireUserInput(found, R.string.tenant_not_found)
             propertyTenantDao.updateProperty(property.copy(
                 tenantInfo = if (active != null && active.tenancyId == tenancyId) updated(active) else active,
                 tenantHistory = property.tenantHistory?.map {

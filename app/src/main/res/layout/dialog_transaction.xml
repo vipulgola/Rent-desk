@@ -67,7 +67,7 @@
                 android:inputType="none"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout
+        <com.get.detail.rentdesk.ui.voice.VoiceInputLayout
             android:id="@+id/til_reading"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="number"
                 android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.get.detail.rentdesk.ui.voice.VoiceInputLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_calculate_rate"
             android:layout_width="match_parent"
@@ -128,7 +128,7 @@
                 android:inputType="none"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout
+        <com.get.detail.rentdesk.ui.voice.VoiceInputLayout
             android:id="@+id/til_amount_received"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
@@ -145,6 +145,6 @@
                 android:layout_height="wrap_content"
                 android:inputType="numberDecimal"
                 android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+        </com.get.detail.rentdesk.ui.voice.VoiceInputLayout>
     </LinearLayout>
 </ScrollView>

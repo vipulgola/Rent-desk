@@ -1,5 +1,6 @@
 package com.get.detail.rentdesk.ui.login
 
+import com.get.detail.rentdesk.ui.showAppLanguagePicker
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -32,6 +33,7 @@ class LoginFragment : Fragment() {
             return
         }
 
+        binding.btnAppLanguage.setOnClickListener { showAppLanguagePicker(requireContext()) }
         binding.btnLogin.setOnClickListener {
             val mobile = binding.etMobile.text.toString()
             if (mobile.length == 10) {
@@ -40,7 +42,7 @@ class LoginFragment : Fragment() {
                 // Navigate to property list
                 findNavController().navigate(R.id.action_loginFragment_to_addressListFragment)
             } else {
-                binding.tilMobile.error = "Enter valid 10-digit mobile number"
+                binding.tilMobile.error = getString(R.string.invalid_mobile)
             }
         }
     }

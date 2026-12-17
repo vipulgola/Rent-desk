@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
@@ -25,6 +26,7 @@ import com.get.detail.rentdesk.data.local.entity.PropertyTenantInfo
 import com.get.detail.rentdesk.utils.YearMonth
 import com.get.detail.rentdesk.viewmodel.TenantViewModel
 import com.get.detail.rentdesk.viewmodel.TenantViewModelFactory
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Locale
@@ -85,8 +87,10 @@ class TenantDetailsFragment : Fragment() {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.property.collect { property ->
+            viewModel.property
+                .flowWithLifecycle(viewLifecycleOwner.lifecycle)
+                .distinctUntilChanged()
+                .collect { property ->
                     if (property?.tenantInfo != null) {
                         renderSummary(property)
                     }
@@ -113,7 +117,6 @@ class TenantDetailsFragment : Fragment() {
                         binding.btnSaveTenant.setText(R.string.update_tenant)
                     }
                 }
-            }
         }
 
         viewModel.navigateToTransactions.observe(viewLifecycleOwner) { id ->
@@ -165,7 +168,7 @@ class TenantDetailsFragment : Fragment() {
         val selectedDay = joiningDay
 
         if (name.isBlank() || mobile.isBlank() || aadhaar.isBlank() || address.isBlank()) {
-            Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), R.string.fill_all_fields, Toast.LENGTH_SHORT).show()
             return
         }
         if (selectedYear == null || selectedMonth == null || selectedDay == null) {

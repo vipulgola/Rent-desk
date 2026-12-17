@@ -43,7 +43,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tv_welcome" />
 
-    <com.google.android.material.textfield.TextInputLayout
+    <com.get.detail.rentdesk.ui.voice.VoiceInputLayout
         android:id="@+id/til_mobile"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="0dp"
@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:inputType="phone"
             android:maxLength="10" />
-    </com.google.android.material.textfield.TextInputLayout>
+    </com.get.detail.rentdesk.ui.voice.VoiceInputLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_login"
@@ -75,9 +75,20 @@
         android:text="@string/login"
         android:textStyle="bold"
         app:cornerRadius="18dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btnAppLanguage"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/til_mobile" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAppLanguage"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_language"
+        app:layout_constraintTop_toBottomOf="@id/btn_login"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

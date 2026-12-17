@@ -19,8 +19,10 @@ import com.get.detail.rentdesk.databinding.ActivityMainBinding
 import com.get.detail.rentdesk.lock.AppLockManager
 import com.get.detail.rentdesk.lock.AppLockSession
 import com.get.detail.rentdesk.ui.lock.AppLockActivity
+import com.get.detail.rentdesk.ui.voice.VoiceEntry
 
 class MainActivity : AppCompatActivity() {
+    internal val voiceEntry = VoiceEntry(this)
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var lockManager: AppLockManager

@@ -1,5 +1,6 @@
 package com.get.detail.rentdesk.ui.transaction
 
+import com.get.detail.rentdesk.utils.userMessage
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.text.InputType
@@ -214,9 +215,9 @@ class TransactionListFragment : Fragment() {
         val selectedCount = adapter.selectedItems.size
         val selected = adapter.getSelectedTransactions()
         AlertDialog.Builder(requireContext())
-            .setTitle("Delete Transactions")
-            .setMessage("Are you sure you want to delete $selectedCount selected transaction(s)?")
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(R.string.delete_transactions_title)
+            .setMessage(getString(R.string.delete_transactions_confirm, selectedCount))
+            .setPositiveButton(R.string.action_delete) { _, _ ->
                 deleteSelectedTransactions(selected)
             }
             .setNegativeButton(R.string.cancel, null)
@@ -234,7 +235,7 @@ class TransactionListFragment : Fragment() {
                 adapter.isSelectionMode = false
                 Toast.makeText(
                     requireContext(),
-                    "${selected.size} transactions deleted",
+                    getString(R.string.transactions_deleted, selected.size),
                     Toast.LENGTH_SHORT
                 ).show()
             } catch (_: LegacyTransactionHistoryException) {
@@ -242,7 +243,7 @@ class TransactionListFragment : Fragment() {
             } catch (error: Exception) {
                 Toast.makeText(
                     requireContext(),
-                    error.message ?: "Could not delete transactions",
+                    error.userMessage(requireContext(), R.string.delete_transactions_failed),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -251,12 +252,12 @@ class TransactionListFragment : Fragment() {
 
     private fun showLegacyDeletionDialog(selected: List<RecordTransaction>) {
         val balanceInput = EditText(requireContext()).apply {
-            hint = "Correct balance after deletion"
+            hint = getString(R.string.correct_balance)
             inputType = InputType.TYPE_CLASS_NUMBER or
                 InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
         }
         val readingInput = EditText(requireContext()).apply {
-            hint = "Correct meter reading after deletion"
+            hint = getString(R.string.correct_reading)
             inputType = InputType.TYPE_CLASS_NUMBER
         }
         val fields = LinearLayout(requireContext()).apply {
@@ -267,13 +268,12 @@ class TransactionListFragment : Fragment() {
             addView(readingInput)
         }
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle("Older transaction")
+            .setTitle(R.string.older_transaction)
             .setMessage(
-                "This payment was saved before bill details were recorded. " +
-                    "Enter the balance and meter reading that should remain after deletion."
+                R.string.older_transaction_message
             )
             .setView(fields)
-            .setPositiveButton("Delete and update", null)
+            .setPositiveButton(R.string.delete_and_update, null)
             .setNegativeButton(R.string.cancel, null)
             .create()
         dialog.setOnShowListener {
@@ -282,9 +282,9 @@ class TransactionListFragment : Fragment() {
                     .replace(',', '.').toDoubleOrNull()
                 val reading = readingInput.text.toString().trim().toIntOrNull()
                 if (balance == null || !balance.isFinite()) {
-                    balanceInput.error = "Enter a valid balance"
+                    balanceInput.error = getString(R.string.invalid_balance)
                 } else if (reading == null || reading < 0) {
-                    readingInput.error = "Enter a valid meter reading"
+                    readingInput.error = getString(R.string.invalid_reading)
                 } else {
                     dialog.dismiss()
                     deleteSelectedTransactions(selected, balance, reading)
@@ -397,7 +397,7 @@ class TransactionListFragment : Fragment() {
                     } catch (error: Exception) {
                         Toast.makeText(
                             requireContext(),
-                            error.message ?: "Could not save payment",
+                            error.userMessage(requireContext(), R.string.save_payment_failed),
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -469,7 +469,7 @@ class TransactionListFragment : Fragment() {
                         } catch (error: Exception) {
                             Toast.makeText(
                                 requireContext(),
-                                error.message ?: "Could not update payment",
+                                error.userMessage(requireContext(), R.string.update_payment_failed),
                                 Toast.LENGTH_LONG
                             ).show()
                         }

@@ -1,5 +1,8 @@
 package com.get.detail.rentdesk.backup
 
+import com.get.detail.rentdesk.utils.requireUserInput
+import com.get.detail.rentdesk.utils.UserMessageException
+import com.get.detail.rentdesk.R
 import android.content.Context
 import android.os.Build
 import androidx.room.withTransaction
@@ -52,24 +55,16 @@ class LocalBackupManager(context: Context) {
     fun parseAndValidate(bytes: ByteArray): BackupEnvelope {
         val json = bytes.toString(Charsets.UTF_8)
         val root = JsonParser.parseString(json).asJsonObject
-        val dataJson = root.get("data") ?: error("Backup data is missing")
+        val dataJson = root.get("data") ?: throw UserMessageException(R.string.backup_missing)
         val backup = gson.fromJson(json, BackupEnvelope::class.java)
-            ?: error("Backup file is empty")
-        require(backup.data.schemaVersion in 1..SCHEMA_VERSION) {
-            "Unsupported backup version ${backup.data.schemaVersion}"
-        }
+            ?: throw UserMessageException(R.string.backup_empty)
+        requireUserInput(backup.data.schemaVersion in 1..SCHEMA_VERSION, R.string.backup_version, backup.data.schemaVersion)
         val actualChecksum = sha256(gson.toJson(dataJson).toByteArray(Charsets.UTF_8))
-        require(actualChecksum.equals(backup.checksumSha256, ignoreCase = true)) {
-            "Backup checksum does not match"
-        }
+        requireUserInput(actualChecksum.equals(backup.checksumSha256, ignoreCase = true), R.string.backup_checksum)
         val propertyIds = backup.data.properties.map { it.propertyId }.toSet()
-        require(backup.data.transactions.all { it.propertyId in propertyIds }) {
-            "Backup contains transactions without a property"
-        }
+        requireUserInput(backup.data.transactions.all { it.propertyId in propertyIds }, R.string.backup_payment_property_missing)
         val addressIds = backup.data.addresses.map { it.dataUUID }.toSet()
-        require(backup.data.properties.all { it.addressId == null || it.addressId in addressIds }) {
-            "Backup contains properties without an address"
-        }
+        requireUserInput(backup.data.properties.all { it.addressId == null || it.addressId in addressIds }, R.string.backup_property_address_missing)
         val fallbackTime = parseUtcTimestamp(backup.data.createdAtUtc)
         val dataObject = dataJson.asJsonObject
         val propertiesWithStoredBalance = dataObject.getAsJsonArray("properties")
@@ -117,17 +112,15 @@ class LocalBackupManager(context: Context) {
                 )
             }
         )
-        require(migratedData.transactions.all { it.billingMonth == null ||
-            (it.billingMonth.year in 1900..2200 && it.billingMonth.month in 1..12) }) { "Invalid rent month in backup" }
+        requireUserInput(migratedData.transactions.all { it.billingMonth == null ||
+            (it.billingMonth.year in 1900..2200 && it.billingMonth.month in 1..12) }, R.string.backup_invalid_month)
         migratedData.properties.forEach { property ->
             val tenants = listOfNotNull(property.tenantInfo) + property.tenantHistory.orEmpty().map { it.tenant }
-            require(tenants.mapNotNull { it.tenancyId }.distinct().size == tenants.size) { "Invalid tenant history in backup" }
+            requireUserInput(tenants.mapNotNull { it.tenancyId }.distinct().size == tenants.size, R.string.backup_invalid_history)
             tenants.forEach { tenant ->
-                require(listOf(tenant.depositReceived, tenant.depositDeductions, tenant.depositRefunded)
+                requireUserInput(listOf(tenant.depositReceived, tenant.depositDeductions, tenant.depositRefunded)
                     .all { it.isFinite() && it >= 0 } &&
-                    tenant.depositDeductions + tenant.depositRefunded <= tenant.depositReceived + 0.005) {
-                    "Invalid deposit in backup"
-                }
+                    tenant.depositDeductions + tenant.depositRefunded <= tenant.depositReceived + 0.005, R.string.backup_invalid_deposit)
             }
         }
         return createEnvelope(migratedData)

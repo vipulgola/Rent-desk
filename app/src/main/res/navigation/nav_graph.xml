@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.get.detail.rentdesk.ui.login.LoginFragment"
-        android:label="Login"
+        android:label="@string/login_title"
         tools:layout="@layout/fragment_login">
         <action
             android:id="@+id/action_loginFragment_to_addressListFragment"
@@ -20,7 +20,7 @@
     <fragment
         android:id="@+id/addressListFragment"
         android:name="com.get.detail.rentdesk.ui.address.AddressListFragment"
-        android:label="Addresses"
+        android:label="@string/addresses_title"
         tools:layout="@layout/fragment_address_list">
         <action
             android:id="@+id/action_addressListFragment_to_propertyListFragment"
@@ -30,7 +30,7 @@
     <fragment
         android:id="@+id/propertyListFragment"
         android:name="com.get.detail.rentdesk.ui.property.PropertyListFragment"
-        android:label="Properties"
+        android:label="@string/property_summary_properties"
         tools:layout="@layout/fragment_property_list">
         <argument
             android:name="addProperty"
@@ -84,7 +84,7 @@
     <fragment
         android:id="@+id/tenantDetailsFragment"
         android:name="com.get.detail.rentdesk.ui.tenant.TenantDetailsFragment"
-        android:label="Tenant Details"
+        android:label="@string/tenant_details_title"
         tools:layout="@layout/fragment_tenant_details">
         <argument
             android:name="propertyId"
@@ -98,7 +98,7 @@
     <fragment
         android:id="@+id/transactionListFragment"
         android:name="com.get.detail.rentdesk.ui.transaction.TransactionListFragment"
-        android:label="Transactions"
+        android:label="@string/transactions"
         tools:layout="@layout/fragment_transaction_list">
         <argument
             android:name="propertyId"

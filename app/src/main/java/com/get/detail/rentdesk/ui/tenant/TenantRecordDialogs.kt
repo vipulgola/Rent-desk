@@ -1,5 +1,6 @@
 package com.get.detail.rentdesk.ui.tenant
 
+import com.get.detail.rentdesk.utils.userMessage
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
@@ -134,7 +135,7 @@ object TenantRecordDialogs {
                         } catch (error: Exception) {
                             if (error is CancellationException) throw error
                             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
-                            Toast.makeText(fragment.context, error.message, Toast.LENGTH_LONG).show()
+                            Toast.makeText(fragment.context, error.userMessage(fragment.requireContext(), R.string.save_deposit_failed), Toast.LENGTH_LONG).show()
                         }
                     }
                 }

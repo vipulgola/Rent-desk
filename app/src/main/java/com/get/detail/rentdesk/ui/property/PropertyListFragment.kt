@@ -189,7 +189,7 @@ class PropertyListFragment : Fragment() {
                 
                 if (::adapter.isInitialized) {
                     deleteItem.isVisible = adapter.isSelectionMode && adapter.selectedItems.isNotEmpty()
-                    editModeItem.title = if (adapter.isSelectionMode) "Done" else "Edit"
+                    editModeItem.title = getString(if (adapter.isSelectionMode) R.string.done else R.string.action_edit)
                 }
             }
 
@@ -264,15 +264,15 @@ class PropertyListFragment : Fragment() {
     private fun showBulkDeleteConfirmationDialog() {
         val selectedCount = adapter.selectedItems.size
         AlertDialog.Builder(requireContext())
-            .setTitle("Delete Properties")
-            .setMessage("Are you sure you want to delete $selectedCount selected property(ies)?")
-            .setPositiveButton("Delete") { _, _ ->
+            .setTitle(R.string.delete_properties_title)
+            .setMessage(getString(R.string.delete_properties_confirm, selectedCount))
+            .setPositiveButton(R.string.action_delete) { _, _ ->
                 val toDelete = adapter.getSelectedProperties()
                 viewModel.deleteProperties(toDelete)
                 adapter.isSelectionMode = false
-                Toast.makeText(requireContext(), "$selectedCount properties deleted", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.properties_deleted, selectedCount), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
@@ -312,13 +312,13 @@ class PropertyListFragment : Fragment() {
                 }
                 withContext(Dispatchers.Main) {
                     context?.let {
-                        Toast.makeText(it, "File saved successfully", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(it, R.string.file_saved, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     context?.let {
-                        Toast.makeText(it, "Failed to save file: ${e.message}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(it, R.string.file_save_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
             }

@@ -1,5 +1,9 @@
 package com.get.detail.rentdesk.ui.settings
 
+import com.get.detail.rentdesk.utils.UserMessageException
+import com.get.detail.rentdesk.utils.userMessage
+import com.get.detail.rentdesk.backup.DriveRequestException
+import com.get.detail.rentdesk.ui.showAppLanguagePicker
 import android.app.Activity
 import android.Manifest
 import android.app.TimePickerDialog
@@ -33,6 +37,7 @@ import com.get.detail.rentdesk.databinding.FragmentSettingsBinding
 import com.get.detail.rentdesk.lock.AppLockManager
 import com.get.detail.rentdesk.lock.AppLockSession
 import com.get.detail.rentdesk.lock.LockType
+import com.get.detail.rentdesk.ui.MainActivity
 import com.get.detail.rentdesk.ui.lock.AppLockActivity
 import com.get.detail.rentdesk.utils.SessionManager
 import com.get.detail.rentdesk.notifications.RentReminderNotifications
@@ -128,6 +133,8 @@ class SettingsFragment : Fragment() {
         localBackupManager = LocalBackupManager(requireContext())
         autoBackupScheduler = AutoBackupScheduler(requireContext())
         sessionManager = SessionManager(requireContext())
+        binding.btnAppLanguage.setOnClickListener { showAppLanguagePicker(requireContext()) }
+        binding.btnVoiceLanguage.setOnClickListener { (requireActivity() as MainActivity).voiceEntry.chooseLanguage() }
         setupAppLockSettings()
         setupDriveSettings()
         setupReminderSettings()
@@ -363,7 +370,7 @@ class SettingsFragment : Fragment() {
                 if (result.hasResolution()) {
                     val pendingIntent = result.pendingIntent
                     if (pendingIntent == null) {
-                        showDriveError(IllegalStateException("Google authorization could not be opened"))
+                        showDriveError(UserMessageException(R.string.drive_auth_failed))
                     } else {
                         setDriveBusy(false)
                         AppLockSession.beginInternalAuthentication()
@@ -381,7 +388,7 @@ class SettingsFragment : Fragment() {
     private fun handleAuthorizationResult(result: AuthorizationResult) {
         val token = result.accessToken
         if (token.isNullOrBlank()) {
-            showDriveError(IllegalStateException("Google did not return a Drive access token"))
+            showDriveError(UserMessageException(R.string.drive_token_missing))
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
@@ -577,7 +584,10 @@ class SettingsFragment : Fragment() {
         context?.let {
             Toast.makeText(
                 it,
-                getString(R.string.drive_operation_failed, error.message ?: error.javaClass.simpleName),
+                getString(R.string.drive_operation_failed, when (error) {
+                    is DriveRequestException -> getString(R.string.drive_response_code, error.statusCode)
+                    else -> error.userMessage(it, R.string.drive_retry)
+                }),
                 Toast.LENGTH_LONG
             ).show()
         }
